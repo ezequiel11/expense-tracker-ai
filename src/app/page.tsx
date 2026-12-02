@@ -5,25 +5,47 @@ import Link from 'next/link';
 import { useExpenses } from '@/context/ExpensesContext';
 import { useToast } from '@/context/ToastContext';
 import { applyFilters, DEFAULT_FILTERS } from '@/lib/filters';
+import { downloadCsv } from '@/lib/export';
 import SummaryCards from '@/components/SummaryCards';
 import CategoryChart from '@/components/CategoryChart';
 import MonthlyChart from '@/components/MonthlyChart';
 import ExpenseList from '@/components/ExpenseList';
 import EmptyState from '@/components/EmptyState';
 import { DashboardSkeleton } from '@/components/LoadingSkeleton';
-import { PlusIcon } from '@/components/icons';
+import { DownloadIcon, PlusIcon } from '@/components/icons';
 
 export default function DashboardPage() {
   const { expenses, isLoading, openForm, loadSampleData } = useExpenses();
   const { toast } = useToast();
 
-  const recent = useMemo(() => applyFilters(expenses, DEFAULT_FILTERS).slice(0, 5), [expenses]);
+  // All expenses, newest first.
+  const sorted = useMemo(() => applyFilters(expenses, DEFAULT_FILTERS), [expenses]);
+  const recent = useMemo(() => sorted.slice(0, 5), [sorted]);
+
+  function handleExport() {
+    if (sorted.length === 0) {
+      toast('There are no expenses to export', 'info');
+      return;
+    }
+    try {
+      downloadCsv(sorted);
+      toast(`Exported ${sorted.length} expense${sorted.length === 1 ? '' : 's'} to CSV`);
+    } catch {
+      toast('Export failed. Please try again.', 'error');
+    }
+  }
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
-        <p className="mt-1 text-sm text-slate-500">A snapshot of where your money is going.</p>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
+          <p className="mt-1 text-sm text-slate-500">A snapshot of where your money is going.</p>
+        </div>
+        <button type="button" className="btn-secondary" onClick={handleExport} disabled={isLoading}>
+          <DownloadIcon className="h-4 w-4" />
+          Export Data
+        </button>
       </div>
 
       {isLoading ? (

@@ -4,21 +4,24 @@ import { todayISO } from './format';
 /** UTF-8 byte order mark so Excel detects the encoding correctly. */
 const UTF8_BOM = String.fromCharCode(0xfeff);
 
-/** Escapes a CSV cell and neutralizes spreadsheet formula injection. */
+/**
+ * Escapes a CSV cell (quoting only when needed) and neutralizes
+ * spreadsheet formula injection.
+ */
 function csvCell(value: string): string {
   const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
-  return `"${safe.replace(/"/g, '""')}"`;
+  return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
 export function expensesToCsv(expenses: Expense[]): string {
-  const header = ['Date', 'Category', 'Description', 'Amount'];
+  const header = ['Date', 'Category', 'Amount', 'Description'];
   const rows = expenses.map((e) => [
     csvCell(e.date),
     csvCell(e.category),
-    csvCell(e.description),
     e.amount.toFixed(2),
+    csvCell(e.description),
   ]);
-  return [header.map(csvCell), ...rows].map((r) => r.join(',')).join('\r\n');
+  return [header, ...rows].map((r) => r.join(',')).join('\r\n');
 }
 
 export function downloadCsv(expenses: Expense[]): void {

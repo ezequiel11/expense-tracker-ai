@@ -21,7 +21,7 @@ npm run typecheck && npm run lint && npm run build && npm start
 - Categories: Food, Transportation, Entertainment, Shopping, Bills, Other
 - Expense list with search, category filter, date range (+ quick ranges) and sorting
 - Dashboard: total, this month (vs. last month), top category, average; donut chart by category; 6-month bar chart; recent expenses
-- CSV export (respects active filters)
+- CSV export (`Date,Category,Amount,Description`): **Export Data** on the dashboard exports all expenses; **Export CSV** on `/expenses` respects active filters
 - Responsive layout, loading skeletons, toasts, error boundary, empty states
 - "Load sample data" button to populate demo data
 
@@ -35,7 +35,8 @@ npm run typecheck && npm run lint && npm run build && npm start
 5. Delete (trash) → confirm dialog → expense removed. Cancel / `Esc` keeps it.
 6. **Expenses** page: search by text, filter by category, set From/To dates, use quick ranges, change sorting.
    Set From after To → warning shown. **Clear filters** resets.
-7. **Export CSV** → file `expenses-YYYY-MM-DD.csv` downloads with only the filtered rows.
+7. Dashboard **Export Data** → `expenses-YYYY-MM-DD.csv` downloads with all expenses (newest first).
+   On `/expenses`, **Export CSV** downloads only the filtered rows.
 8. Reload the page → data persists. **Delete all data** clears it.
 9. Resize to mobile width → layout adapts (stacked cards, compact nav).
 
