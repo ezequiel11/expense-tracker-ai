@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { ToastProvider } from '@/context/ToastContext';
 import { ExpensesProvider } from '@/context/ExpensesContext';
+import { ExportProvider } from '@/features/export';
 import AppShell from '@/components/AppShell';
 
 export const metadata: Metadata = {
@@ -20,7 +21,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <ToastProvider>
           <ExpensesProvider>
-            <AppShell>{children}</AppShell>
+            <ExportProvider>
+              <AppShell>{children}</AppShell>
+            </ExportProvider>
           </ExpensesProvider>
         </ToastProvider>
       </body>

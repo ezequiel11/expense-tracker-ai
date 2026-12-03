@@ -21,7 +21,7 @@ npm run typecheck && npm run lint && npm run build && npm start
 - Categories: Food, Transportation, Entertainment, Shopping, Bills, Other
 - Expense list with search, category filter, date range (+ quick ranges) and sorting
 - Dashboard: total, this month (vs. last month), top category, average; donut chart by category; 6-month bar chart; recent expenses
-- CSV export (respects active filters)
+- **Export dialog** (header → Export): CSV, JSON or PDF; date range with presets; category filter with per-category counts; live summary and data preview; custom file name (auto-suggested from the filters); loading and error states. The PDF engine (jsPDF) is lazy-loaded the first time it is used.
 - Responsive layout, loading skeletons, toasts, error boundary, empty states
 - "Load sample data" button to populate demo data
 
@@ -35,9 +35,15 @@ npm run typecheck && npm run lint && npm run build && npm start
 5. Delete (trash) → confirm dialog → expense removed. Cancel / `Esc` keeps it.
 6. **Expenses** page: search by text, filter by category, set From/To dates, use quick ranges, change sorting.
    Set From after To → warning shown. **Clear filters** resets.
-7. **Export CSV** → file `expenses-YYYY-MM-DD.csv` downloads with only the filtered rows.
+7. Click **Export** in the header (any page) → dialog opens with summary + preview of all records.
+   - Switch **CSV / JSON / PDF** → the extension next to the file name and the preview style change.
+   - Pick a date range (presets or From/To) and toggle categories → record count, totals and preview update live.
+     From after To, no categories, or an invalid file name (`a/b`, `CON`) → inline error and **Export** is disabled.
+   - Type a custom file name (**Use suggested name** restores the generated one).
+   - Click **Export N records** → progress bar + "Exporting…" state, then the file downloads and a toast confirms it.
+   - `Esc`, **Cancel**, × or a click on the backdrop closes the dialog (blocked while an export is running).
 8. Reload the page → data persists. **Delete all data** clears it.
-9. Resize to mobile width → layout adapts (stacked cards, compact nav).
+9. Resize to mobile width → layout adapts (stacked cards, compact nav, full-screen export dialog).
 
 ## Structure
 
@@ -46,6 +52,13 @@ src/
   app/            routes (dashboard, /expenses), layout, error & not-found
   components/     UI (forms, list, filters, charts, modals)
   context/        ExpensesContext (state + localStorage), ToastContext
-  lib/            validation, analytics, filters, export, storage, formatting
+  features/export/  advanced export feature (self-contained)
+    exporters/      one Exporter per format (csv, json, pdf) + registry
+    components/     dialog UI (format picker, date range, categories, file name, preview)
+    options.ts      defaults, date presets, file name rules, validation
+    select.ts       filtering, per-category counts, summary
+    service.ts      validate → select → summarize → serialize pipeline
+    useExportController.ts  reducer-based state for the dialog
+  lib/            validation, analytics, filters, storage, formatting
   types/          shared types
 ```

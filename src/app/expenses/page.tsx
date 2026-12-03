@@ -5,14 +5,13 @@ import { useExpenses } from '@/context/ExpensesContext';
 import { useToast } from '@/context/ToastContext';
 import { applyFilters, DEFAULT_FILTERS, type Filters } from '@/lib/filters';
 import { sumAmounts } from '@/lib/analytics';
-import { downloadCsv } from '@/lib/export';
 import { formatCurrency } from '@/lib/format';
 import ExpenseFilters from '@/components/ExpenseFilters';
 import ExpenseList from '@/components/ExpenseList';
 import EmptyState from '@/components/EmptyState';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { ListSkeleton } from '@/components/LoadingSkeleton';
-import { DownloadIcon, PlusIcon } from '@/components/icons';
+import { PlusIcon } from '@/components/icons';
 
 export default function ExpensesPage() {
   const { expenses, isLoading, openForm, loadSampleData, clearAll } = useExpenses();
@@ -23,19 +22,6 @@ export default function ExpensesPage() {
   const filtered = useMemo(() => applyFilters(expenses, filters), [expenses, filters]);
   const filteredTotal = useMemo(() => sumAmounts(filtered), [filtered]);
 
-  function handleExport() {
-    if (filtered.length === 0) {
-      toast('There are no expenses to export', 'info');
-      return;
-    }
-    try {
-      downloadCsv(filtered);
-      toast(`Exported ${filtered.length} expense${filtered.length === 1 ? '' : 's'} to CSV`);
-    } catch {
-      toast('Export failed. Please try again.', 'error');
-    }
-  }
-
   function handleClearAll() {
     clearAll();
     setConfirmClear(false);
@@ -45,17 +31,12 @@ export default function ExpensesPage() {
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Expenses</h1>
-          <p className="mt-1 text-sm text-slate-500">Search, filter, edit and export your expenses.</p>
-        </div>
-        {!isLoading && expenses.length > 0 && (
-          <button type="button" className="btn-secondary" onClick={handleExport}>
-            <DownloadIcon className="h-4 w-4" />
-            Export CSV
-          </button>
-        )}
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Expenses</h1>
+        <p className="mt-1 text-sm text-slate-500">
+          Search, filter and edit your expenses. Use <span className="font-medium">Export</span> in the header to
+          download them.
+        </p>
       </div>
 
       {isLoading ? (
